@@ -36,10 +36,22 @@ function addPanel(id, title, text) {
   document.querySelector(".reset-btn").before(section);
 }
 
-addPanel("analytics", "📈 Learning Analytics", "All your quiz attempts and how you are improving.");
-addPanel("achievements", "🏆 Achievements", "Earn badges for progress.");
-addPanel("planner", "📅 Smart Study Planner", "A daily revision plan made from your weak concepts.");
-addPanel("tutor", "🤖 AI Tutor", "Choose a concept. The tutor explains why you struggle and gives practice questions.");
+addPanel(
+  "analytics",
+  "Learning Analytics",
+  "All your quiz attempts and how you are improving.",
+);
+addPanel("achievements", "Achievements", "Earn badges for progress.");
+addPanel(
+  "planner",
+  "Smart Study Planner",
+  "A daily revision plan made from your weak concepts.",
+);
+addPanel(
+  "tutor",
+  "AI Tutor",
+  "Choose a concept. The tutor explains why you struggle and gives practice questions.",
+);
 
 // small styles for the new panels
 const style = document.createElement("style");
@@ -52,7 +64,8 @@ style.textContent = `
 .badge{padding:15px;border-radius:9px;background:#f8fafc;border:1px solid #e2e8f0;text-align:center}
 .badge.earned{background:#ecfdf5;border-color:#16a34a}
 .badge.locked{opacity:.45}
-.badge span{font-size:30px;display:block}
+.badge svg{width:30px;height:30px;display:block;margin:0 auto 8px;stroke:#475569;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.badge.earned svg{stroke:#16a34a}
 .badge small{color:#64748b}
 .plan-day{padding:13px;margin-top:10px;background:#f8fafc;border-left:5px solid #16a34a;border-radius:7px}
 .plan-day.weak{border-color:#dc2626}
@@ -72,7 +85,8 @@ function renderAnalytics() {
   const box = document.getElementById("analytics");
 
   if (history.length === 0) {
-    box.innerHTML = "<p>No quizzes taken yet. Take a quiz to see your progress.</p>";
+    box.innerHTML =
+      "<p>No quizzes taken yet. Take a quiz to see your progress.</p>";
     return;
   }
 
@@ -94,14 +108,19 @@ function renderAnalytics() {
 
     let trend = "First attempt";
     if (list.length > 1) {
-      trend = change > 0 ? "📈 +" + change + "%" : change < 0 ? "📉 " + change + "%" : "➡️ No change";
+      trend =
+        change > 0
+          ? "+" + change + "%"
+          : change < 0
+            ? "" + change + "%"
+            : "No change";
     }
 
     html += `<div class="an-row">
       <b>${c.name}</b>
       <div class="an-bar"><div style="width:${last}%"></div></div>
       <small>Attempts: ${list.length} | Latest: ${last}% | Best: ${best}% | Average: ${avg}% | ${trend}</small>
-      <small>History: ${list.join("% → ")}%</small>
+      <small>History: ${list.join("%, ")}%</small>
     </div>`;
   });
 
@@ -115,7 +134,7 @@ function renderPlanner() {
   const weak = concepts.filter((c) => scores[c.id] < 60);
 
   if (weak.length === 0) {
-    box.innerHTML = "<p>🎉 No weak concepts. No revision needed.</p>";
+    box.innerHTML = "<p>No weak concepts. No revision needed.</p>";
     return;
   }
 
@@ -129,7 +148,8 @@ function renderPlanner() {
   order.forEach((id) => {
     const isWeak = scores[id] < 60;
     const days = isWeak ? 2 : 1;
-    const label = days === 1 ? "Day " + day : "Day " + day + "-" + (day + days - 1);
+    const label =
+      days === 1 ? "Day " + day : "Day " + day + "-" + (day + days - 1);
 
     html += `<div class="plan-day ${isWeak ? "weak" : ""}">
       <b>${label}: ${nameOf(id)}</b> (now ${scores[id]}%)<br>
@@ -139,7 +159,8 @@ function renderPlanner() {
     day += days;
   });
 
-  box.innerHTML = html + `<p style="margin-top:12px"><b>Total: ${day - 1} days</b></p>`;
+  box.innerHTML =
+    html + `<p style="margin-top:12px"><b>Total: ${day - 1} days</b></p>`;
 }
 
 // ---------- FEATURE 3: AI TUTOR ----------
@@ -182,7 +203,9 @@ function runTutor(id) {
   const score = scores[id];
 
   // weak concepts behind this concept
-  const roots = getPrerequisitePath(id).filter((x) => x !== id && scores[x] < 60);
+  const roots = getPrerequisitePath(id).filter(
+    (x) => x !== id && scores[x] < 60,
+  );
 
   let message;
   if (score >= 80) {
@@ -214,12 +237,55 @@ function runTutor(id) {
 
 // ---------- FEATURE 4: ACHIEVEMENT SYSTEM ----------
 
+// ---------- BADGE ICONS (simple line icons, no emojis) ----------
+
+const svg = (inner) => '<svg viewBox="0 0 24 24">' + inner + "</svg>";
+
+const ICONS = {
+  flag: svg(
+    '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+  ),
+  repeat: svg(
+    '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+  ),
+  star: svg(
+    '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  ),
+  link: svg(
+    '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  ),
+  trend: svg(
+    '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
+  ),
+  award: svg(
+    '<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>',
+  ),
+  check: svg(
+    '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+  ),
+};
+
 const badges = [
-  { icon: "🚀", name: "First Step", desc: "Complete your first quiz", ok: () => history.length >= 1 },
-  { icon: "🔥", name: "Practice Habit", desc: "Take 5 quizzes", ok: () => history.length >= 5 },
-  { icon: "💯", name: "Perfect Score", desc: "Score 100% in a quiz", ok: () => history.some((h) => h.score === 100) },
   {
-    icon: "🔗",
+    icon: ICONS.flag,
+    name: "First Step",
+    desc: "Complete your first quiz",
+    ok: () => history.length >= 1,
+  },
+  {
+    icon: ICONS.repeat,
+    name: "Practice Habit",
+    desc: "Take 5 quizzes",
+    ok: () => history.length >= 5,
+  },
+  {
+    icon: ICONS.star,
+    name: "Perfect Score",
+    desc: "Score 100% in a quiz",
+    ok: () => history.some((h) => h.score === 100),
+  },
+  {
+    icon: ICONS.link,
     name: "Prerequisite Master",
     desc: "Quiz a concept at 80%+ with all its prerequisites at 80%+",
     ok: () =>
@@ -231,17 +297,29 @@ const badges = [
       ),
   },
   {
-    icon: "📈",
+    icon: ICONS.trend,
     name: "Comeback",
     desc: "Improve one concept by 30% or more",
     ok: () =>
       concepts.some((c) => {
-        const list = history.filter((h) => h.topic === c.id).map((h) => h.score);
+        const list = history
+          .filter((h) => h.topic === c.id)
+          .map((h) => h.score);
         return list.length > 1 && Math.max(...list) - list[0] >= 30;
       }),
   },
-  { icon: "🧠", name: "Concept Master", desc: "Have 5 strong concepts", ok: () => concepts.filter((c) => scores[c.id] >= 80).length >= 5 },
-  { icon: "🌟", name: "All Green", desc: "All concepts at 80%+", ok: () => concepts.every((c) => scores[c.id] >= 80) },
+  {
+    icon: ICONS.award,
+    name: "Concept Master",
+    desc: "Have 5 strong concepts",
+    ok: () => concepts.filter((c) => scores[c.id] >= 80).length >= 5,
+  },
+  {
+    icon: ICONS.check,
+    name: "All Green",
+    desc: "All concepts at 80%+",
+    ok: () => concepts.every((c) => scores[c.id] >= 80),
+  },
 ];
 
 function renderAchievements() {
@@ -251,7 +329,7 @@ function renderAchievements() {
 
   badges.forEach((b) => {
     html += `<div class="badge ${b.ok() ? "earned" : "locked"}">
-      <span>${b.icon}</span><b>${b.name}</b><br><small>${b.desc}</small>
+      ${b.icon}<b>${b.name}</b><br><small>${b.desc}</small>
     </div>`;
   });
 
